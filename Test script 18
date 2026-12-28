@@ -1,0 +1,54 @@
+-- Replace the orb creation + drag section with this:
+
+local orb=Instance.new("TextButton",gui)
+orb.Name="Orb"
+orb.Size=UDim2.fromOffset(56,56)
+orb.Position=UDim2.new(0,22,0.5,-28)
+orb.BackgroundColor3=dark
+orb.Text="R"
+orb.TextColor3=white
+orb.Font=Enum.Font.GothamBlack
+orb.TextSize=23
+orb.AutoButtonColor=false
+orb.ZIndex=10
+orb.Active=true
+corner(orb,99)
+stroke(orb,C,2)
+
+-- Drag + toggle (fixed)
+local dragStart=nil
+local orbStart=nil
+local moved=false
+
+orb.InputBegan:Connect(function(i)
+ if i.UserInputType==Enum.UserInputType.MouseButton1
+ or i.UserInputType==Enum.UserInputType.Touch then
+  dragStart=i.Position
+  orbStart=orb.Position
+  moved=false
+  local conn
+  conn=i.Changed:Connect(function()
+   if i.UserInputState==Enum.UserInputState.End then
+    conn:Disconnect()
+    if not moved then
+     main.Visible=not main.Visible
+     if main.Visible then show("Home") end
+    end
+    dragStart=nil
+    orbStart=nil
+   end
+  end)
+ end
+end)
+
+U.InputChanged:Connect(function(i)
+ if dragStart and orbStart and (i.UserInputType==Enum.UserInputType.MouseMovement
+ or i.UserInputType==Enum.UserInputType.Touch) then
+  local d=i.Position-dragStart
+  if d.Magnitude>4 then moved=true end
+  orb.Position=UDim2.new(
+   orbStart.X.Scale,orbStart.X.Offset+d.X,
+   orbStart.Y.Scale,orbStart.Y.Offset+d.Y
+  )
+ end
+end)
